@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
        - name: app
-         image: sonal04/myimagecicd:latest
+         image: pratik584/gke-cicd-pipeline:latest
         
 ---
 kind: Service
