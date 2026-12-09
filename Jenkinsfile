@@ -1,4 +1,3 @@
-
 pipeline {
     agent any
 
@@ -38,7 +37,7 @@ pipeline {
                 sh 'docker images'
             }
         }
-        
+
         stage('Docker Push') {
             steps {
                 withCredentials([
@@ -60,6 +59,20 @@ pipeline {
             }
         }
 
+        stage('Deploy to GKE') {
+            steps {
+                sh '''
+                    sed "s|image: .*|image: ${DOCKER_IMAGE}:${BUILD_NUMBER}|" deployment.yml \
+                        | kubectl apply -n cicd-demo -f -
+
+                    kubectl rollout status deployment/cicd-deployment \
+                        -n cicd-demo --timeout=180s
+
+                    kubectl get pods -n cicd-demo
+                    kubectl get services -n cicd-demo
+                '''
+            }
+        }
     }
 
     post {
