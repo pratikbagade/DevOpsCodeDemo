@@ -38,6 +38,28 @@ pipeline {
                 sh 'docker images'
             }
         }
+        
+        stage('Docker Push') {
+            steps {
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'dockerhub-creds',
+                        usernameVariable: 'DOCKERHUB_USER',
+                        passwordVariable: 'DOCKERHUB_TOKEN'
+                    )
+                ]) {
+                    sh '''
+                        echo "$DOCKERHUB_TOKEN" | docker login \
+                            -u "$DOCKERHUB_USER" --password-stdin
+
+                        docker push "$DOCKER_IMAGE:$BUILD_NUMBER"
+
+                        docker logout
+                    '''
+                }
+            }
+        }
+
     }
 
     post {
